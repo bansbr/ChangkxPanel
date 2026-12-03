@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>changkx-panel</title>
+  <link rel="icon" id="favicon" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+
+  <!-- 背景图 + CRT 扫描线遮罩层 -->
+  <div id="bg-layer" aria-hidden="true"></div>
+  <div id="crt-layer" aria-hidden="true"></div>
+
+  <!-- ==================== 登录 / 初始化 ==================== -->
+  <div id="screen-login">
+    <svg class="decor-bg" width="100%" height="100%" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="login-card panel">
+      <div class="login-logo">
+        <div class="logo-box" id="login-logo-icon"></div>
+        <div>
+          <div class="login-title" id="login-title">changkx-panel</div>
+          <div class="login-sub">自托管服务导航控制台 · HOME NAS</div>
+        </div>
+      </div>
+
+      <!-- 首次初始化：创建管理员 -->
+      <form id="form-setup" class="hidden">
+        <div class="form-error" id="setup-error"></div>
+        <div class="field">
+          <label>管理员用户名</label>
+          <input type="text" id="setup-username" autocomplete="username" placeholder="admin" required>
+        </div>
+        <div class="field">
+          <label>密码（至少 6 位）</label>
+          <input type="password" id="setup-password" autocomplete="new-password" placeholder="••••••" required>
+        </div>
+        <div class="field">
+          <label>确认密码</label>
+          <input type="password" id="setup-password2" autocomplete="new-password" placeholder="••••••" required>
+        </div>
+        <button type="submit" class="btn primary" style="width:100%;justify-content:center;">初始化系统</button>
+        <div class="login-footer"><span>FIRST RUN SETUP</span><span>CHANGKX·V1</span></div>
+      </form>
+
+      <!-- 登录 -->
+      <form id="form-login" class="hidden">
+        <div class="form-error" id="login-error"></div>
+        <div class="field">
+          <label>用户名</label>
+          <input type="text" id="login-username" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label>密码</label>
+          <input type="password" id="login-password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="btn primary" style="width:100%;justify-content:center;">登 录</button>
+        <div class="login-footer"><span>ACCESS TERMINAL</span><span>CHANGKX·V1</span></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== 主面板 ==================== -->
+  <div id="screen-panel" class="hidden">
+    <!-- 顶栏 -->
+    <header class="topbar panel">
+      <div class="logo-box" id="topbar-logo-icon"></div>
+      <div>
+        <div class="brand-title" id="brand-title">changkx-panel</div>
+        <div class="brand-sub">自托管服务导航控制台 · HOME NAS</div>
+      </div>
+      <div class="spacer"></div>
+      <span class="badge"><span class="dot"></span>ONLINE</span>
+      <span class="user-chip" id="user-chip" title="点击修改密码 / 退出">
+        <span id="user-chip-icon"></span>
+        <span id="user-chip-name">-</span>
+        <span class="role-tag" id="user-chip-role"></span>
+      </span>
+      <button class="btn icon-only hidden" id="btn-users" title="用户管理"></button>
+      <button class="btn icon-only hidden" id="btn-services-admin" title="服务管理"></button>
+      <button class="btn icon-only hidden" id="btn-settings" title="面板设置"></button>
+    </header>
+
+    <!-- 搜索栏 -->
+    <form class="searchbar panel" id="search-form">
+      <span id="search-icon"></span>
+      <input type="text" id="search-input" placeholder="搜索应用、服务或文件…" autocomplete="off">
+      <div class="search-divider"></div>
+      <select class="engine-select" id="search-engine" title="搜索引擎">
+        <option value="google">搜索引擎 GOOGLE</option>
+        <option value="bing">搜索引擎 BING</option>
+        <option value="duckduckgo">搜索引擎 DUCK</option>
+        <option value="baidu">搜索引擎 BAIDU</option>
+      </select>
+      <button type="submit" class="btn primary search-btn">搜索</button>
+    </form>
+
+    <!-- 主体 -->
+    <div class="main-grid" id="main-grid">
+      <!-- 顶部信息行：时钟 + 横向系统状态 -->
+      <div class="info-row">
+        <div class="clock-card panel" id="card-clock">
+          <div class="card-label"><span>▣ 本地时间</span><span class="chip" id="clock-week">--</span></div>
+          <div class="clock-time" id="clock-time">--:--<span class="sec">:--</span></div>
+          <div class="clock-date" id="clock-date">----·--·--</div>
+          <div class="weather-row" id="weather-row" title="点击刷新天气">
+            <span class="weather-icon" id="weather-icon"></span>
+            <span class="weather-text" id="weather-text">天气加载中…</span>
+            <button type="button" class="weather-loc" id="weather-loc" title="更换地点">◈</button>
+          </div>
+          <div class="clock-uptime" id="clock-uptime">UPTIME --</div>
+        </div>
+
+        <div class="status-card panel" id="card-status">
+          <div class="card-head">
+            <span>▮ 系统状态</span><span class="live">LIVE</span>
+            <div class="spacer"></div>
+            <span class="head-note" id="net-note">网络接口 --</span>
+          </div>
+          <div class="status-body">
+            <div class="metric-col">
+              <div class="ring-grid">
+                <div class="ring-cell">
+                  <div class="ring-box">
+                    <div class="ring-slot" id="ring-cpu"></div>
+                    <span class="ring-val" id="val-cpu">--</span>
+                  </div>
+                  <div class="ring-name">处理器</div>
+                </div>
+                <div class="ring-cell">
+                  <div class="ring-box">
+                    <div class="ring-slot" id="ring-gpu"></div>
+                    <span class="ring-val" id="val-gpu">--</span>
+                  </div>
+                  <div class="ring-name">显卡</div>
+                </div>
+                <div class="ring-cell">
+                  <div class="ring-box">
+                    <div class="ring-slot" id="ring-mem"></div>
+                    <span class="ring-val" id="val-mem">--</span>
+                  </div>
+                  <div class="ring-name">内存</div>
+                </div>
+                <div class="ring-cell">
+                  <div class="ring-box">
+                    <div class="ring-slot" id="ring-disk"></div>
+                    <span class="ring-val" id="val-disk">--</span>
+                  </div>
+                  <div class="ring-name">硬盘</div>
+                </div>
+              </div>
+              <div class="net-rows">
+                <div class="net-row">
+                  <span class="net-tag">◤ 下载</span>
+                  <div class="statbar" id="bar-rx"></div>
+                  <span class="stat-value" id="stat-rx">--</span>
+                </div>
+                <div class="net-row">
+                  <span class="net-tag">◥ 上传</span>
+                  <div class="statbar" id="bar-tx"></div>
+                  <span class="stat-value" id="stat-tx">--</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 趣味区：网络波形 · 终端语录 · 系统心情 -->
+            <div class="fun-area">
+              <div class="fun-col">
+                <div class="fun-block">
+                  <div class="fun-head"><span>▨ 网络波形</span><span class="fun-tag">近 2 分钟</span></div>
+                  <div class="spark" id="net-spark"></div>
+                  <div class="spark-legend">
+                    <span><i class="sq up"></i>上传</span>
+                    <span><i class="sq down"></i>下载</span>
+                  </div>
+                </div>
+                <div class="term-line">
+                  <span id="quote-line">ALL SYSTEMS NOMINAL</span><span class="cursor">_</span>
+                </div>
+              </div>
+              <div class="fun-block mascot">
+                <div class="mascot-face" id="mascot-face"></div>
+                <div class="mascot-text">
+                  <div class="mascot-title">系统心情</div>
+                  <div class="mascot-state" id="mascot-state">轻松</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 服务入口（按分区动态渲染，随服务增多自动延伸页面） -->
+      <main id="services-area" class="services-area"></main>
+    </div>
+  </div>
+
+  <!-- toast -->
+  <div id="toast" class="panel"></div>
+
+  <script src="/js/icons.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
