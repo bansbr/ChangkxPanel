@@ -274,6 +274,28 @@ app.post('/api/settings/reset', requireAdmin, (req, res) => {
   res.json({ ok: true, ...out });
 });
 
+/* ---------- 配置导出 / 导入 ---------- */
+// 导出：面板设置 + 分区 + 服务卡片 + 内嵌图片；不含用户账号与凭据
+app.get('/api/config/export', requireAdmin, (_req, res) => {
+  const config = store.exportConfig();
+  const d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}`;
+  res.setHeader('Content-Disposition', `attachment; filename="changkx-panel-config-${stamp}.json"`);
+  res.json(config);
+});
+
+// 导入：覆盖当前设置 / 分区 / 服务，用户与会话保持不变
+app.post('/api/config/import', requireAdmin, (req, res) => {
+  try {
+    const out = store.importConfig(req.body);
+    weather.clearCache();
+    res.json(out);
+  } catch (e) {
+    res.status(400).json({ error: e.message || '配置导入失败' });
+  }
+});
+
 /* ---------- 天气（服务端代理 + 缓存） ---------- */
 app.get('/api/weather', requireAuth, async (req, res) => {
   const force = String(req.query.force || '') === '1';
