@@ -1,0 +1,16 @@
+{
+  "name": "changkx-panel",
+  "version": "1.0.0",
+  "description": "changkx-panel - 自托管服务导航面板（登录 / 用户管理 / 全局面板设置）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2"
+  }
+}

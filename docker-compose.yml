@@ -1,0 +1,19 @@
+services:
+  changkx-panel:
+    build: .
+    image: changkx-panel:latest
+    container_name: changkx-panel
+    restart: unless-stopped
+    ports:
+      - "23005:23005"        # 左边是宿主机端口，可自行修改
+    environment:
+      - TZ=Asia/Shanghai
+      # 指定用于统计网速的网卡（不填则自动选取流量最大的非回环网卡）
+      # - CHANGKX_PANEL_NET_IFACE=eth0
+      # 如需探测宿主机局域网服务 / 读取宿主机真实网速，可改用 host 网络（Linux）：
+      # network_mode: host
+    volumes:
+      - changkx-panel-data:/data  # 全部数据（用户/服务/设置）持久化在这里
+
+volumes:
+  changkx-panel-data:
